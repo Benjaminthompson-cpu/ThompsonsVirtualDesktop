@@ -7,6 +7,8 @@ struct DashboardView: View {
     private let machines: [Machine] = [
         Machine(name: "Windows 11", detail: "Windows ARM / x64 emulation", icon: "pc", tint: .blue),
         Machine(name: "Ubuntu Linux", detail: "Linux desktop emulation", icon: "terminal", tint: .orange),
+        Machine(name: "Android", detail: "Android x86 / ARM emulation", icon: "apps.iphone", tint: .green),
+        Machine(name: "SteamOS", detail: "Steam gaming-focused Linux — compatibility to be tested", icon: "gamecontroller", tint: .indigo),
         Machine(name: "macOS", detail: "Compatibility to be investigated", icon: "apple.logo", tint: .primary)
     ]
 
@@ -35,7 +37,7 @@ struct DashboardView: View {
                             .foregroundStyle(.blue)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("My machines").font(.headline)
-                            Text("3 systems planned").font(.caption).foregroundStyle(.secondary)
+                            Text("\(machines.count) systems planned").font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
                         Image(systemName: "ellipsis")
@@ -53,7 +55,7 @@ struct DashboardView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Development status", systemImage: "info.circle")
                             .font(.headline)
-                        Text("These are planned virtual machines. The emulation engine is not connected yet, so none of these cards can boot an operating system at this stage.")
+                        Text("These are planned virtual machines. Android and Linux are promising emulation targets. SteamOS is experimental on iPhone because it expects PC-class graphics and hardware support. The emulation engine is not connected yet, so none of these cards can boot an operating system at this stage.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                         Text("The JIT choice is saved on this device, but will not affect emulation until a compatible engine is integrated.")
