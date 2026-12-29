@@ -17,9 +17,23 @@ jobs:
         run: xcodegen generate
       - name: Build for iOS Simulator
         run: xcodebuild -project ThompsonsVirtualDesktop.xcodeproj -scheme ThompsonsVirtualDesktop -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Upload build products
+      - name: Upload simulator build
         uses: actions/upload-artifact@v4
         with:
           name: iOS-simulator-build
           path: build/Build/Products/Debug-iphonesimulator/
+          if-no-files-found: error
+      - name: Build for physical iOS devices (unsigned)
+        run: xcodebuild -project ThompsonsVirtualDesktop.xcodeproj -scheme ThompsonsVirtualDesktop -sdk iphoneos -configuration Debug -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p ipa/Payload
+          cp -R "build-device/Build/Products/Debug-iphoneos/Thompsons Virtual Desktop.app" ipa/Payload/
+          cd ipa
+          zip -r ../ThompsonsVirtualDesktop-unsigned.ipa Payload
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThompsonsVirtualDesktop-unsigned-IPA
+          path: ThompsonsVirtualDesktop-unsigned.ipa
           if-no-files-found: error
