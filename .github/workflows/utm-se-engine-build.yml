@@ -1,0 +1,70 @@
+name: Build UTM SE engine (no JIT)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: utm-se-engine-build
+  cancel-in-progress: false
+
+jobs:
+  build-utm-se:
+    # Apple Silicon is required for UTM's iOS TCI sysroot.
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+
+      - name: Check runner architecture
+        run: |
+          test "$(uname -m)" = "arm64"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Check out UTM and its submodules
+        uses: actions/checkout@v4
+        with:
+          repository: utmapp/UTM
+          ref: main
+          path: external/UTM
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install UTM build prerequisites
+        run: |
+          brew update
+          brew install bison pkg-config gettext glib libgpg-error nasm meson cmake \
+            llvm spirv-llvm-translator libxcb libxrandr
+          python3 -m venv "$RUNNER_TEMP/utm-python"
+          source "$RUNNER_TEMP/utm-python/bin/activate"
+          python -m pip install --upgrade pip
+          python -m pip install six pyparsing pyyaml setuptools distlib mako
+          echo "$RUNNER_TEMP/utm-python/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix glib)/bin" >> "$GITHUB_PATH"
+
+      - name: Build iOS no-JIT dependencies
+        working-directory: external/UTM
+        env:
+          NCPU: 3
+        run: |
+          ./scripts/build_dependencies.sh -p ios-tci -a arm64
+
+      - name: Build UTM SE for iPhone
+        working-directory: external/UTM
+        run: |
+          ./scripts/build_utm.sh -k iphoneos -s iOS-TCI -a arm64 \
+            -o "$RUNNER_TEMP/UTM-SE"
+
+      - name: Upload unsigned UTM SE archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: UTM-SE-iOS-arm64-unsigned-xcarchive
+          path: "$RUNNER_TEMP/UTM-SE.xcarchive"
+          if-no-files-found: error
+          retention-days: 14
