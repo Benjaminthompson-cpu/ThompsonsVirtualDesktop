@@ -57,12 +57,15 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+
           path = Path("scripts/build_dependencies.sh")
           source = path.read_text()
-          needle = '    echo "needs_exe_wrapper = true" >> $cross\\n'
-          replacement = needle + '    echo "skip_sanity_check = true" >> $cross\\n'
+          needle = '    echo "needs_exe_wrapper = true" >> $cross'
+          replacement = needle + '\n    echo "skip_sanity_check = true" >> $cross'
+
           if source.count(needle) != 1:
               raise SystemExit("Could not find UTM's Meson cross-file setting; stopping safely.")
+
           path.write_text(source.replace(needle, replacement))
           PY
 
