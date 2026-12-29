@@ -1,0 +1,17 @@
+name: ThompsonsVirtualDesktop
+options:
+  bundleIdPrefix: com.thompsons
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ThompsonsVirtualDesktop:
+    type: application
+    platform: iOS
+    sources:
+      - ThompsonsVirtualDesktop
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.thompsons.virtualdesktop
+        PRODUCT_NAME: Thompsons Virtual Desktop
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
