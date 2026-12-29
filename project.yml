@@ -15,3 +15,6 @@ targets:
         PRODUCT_NAME: Thompsons Virtual Desktop
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Thompsons Virtual Desktop
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
