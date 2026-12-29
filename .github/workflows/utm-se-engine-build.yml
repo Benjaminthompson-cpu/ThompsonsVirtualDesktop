@@ -37,8 +37,9 @@ jobs:
       - name: Install UTM build prerequisites
         run: |
           brew update
-          brew install bison pkg-config gettext glib libgpg-error nasm meson cmake \
-            llvm spirv-llvm-translator libxcb libxrandr
+          brew uninstall cmake || true
+          brew install bison pkg-config gettext glib-utils libgpg-error nasm make meson cmake
+          brew install llvm spirv-llvm-translator libxcb libxrandr
           python3 -m venv "$RUNNER_TEMP/utm-python"
           source "$RUNNER_TEMP/utm-python/bin/activate"
           python -m pip install --upgrade pip
@@ -46,7 +47,7 @@ jobs:
           echo "$RUNNER_TEMP/utm-python/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix bison)/bin" >> "$GITHUB_PATH"
           echo "$(brew --prefix gettext)/bin" >> "$GITHUB_PATH"
-          echo "$(brew --prefix glib)/bin" >> "$GITHUB_PATH"
+          echo "$(brew --prefix glib-utils)/bin" >> "$GITHUB_PATH"
 
       - name: Build iOS no-JIT dependencies
         working-directory: external/UTM
