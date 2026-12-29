@@ -118,3 +118,5 @@ jobs:
           path: "$RUNNER_TEMP/UTM-SE.xcarchive"
           if-no-files-found: error
           retention-days: 14
+
+# Retry the no-JIT engine build after the previous runner cancellation.
