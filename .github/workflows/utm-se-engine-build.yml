@@ -75,7 +75,7 @@ jobs:
           build_needle = '        ./configure --prefix="$PREFIX" --host="$CHOST" $@'
           build_replacement = "\n".join([
               '        if [[ "$NAME" == qemu-* ]]; then',
-              '            python3 - "$DIR/configure" <<\'QEMU_PATCH\'',
+              '            python3 - "configure" <<\'QEMU_PATCH\'',
               'from pathlib import Path',
               'import sys',
               '',
