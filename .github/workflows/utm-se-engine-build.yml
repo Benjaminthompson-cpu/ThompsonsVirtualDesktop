@@ -82,7 +82,7 @@ jobs:
               'qemu_configure = Path(sys.argv[1])',
               'qemu_source = qemu_configure.read_text()',
               'qemu_needle = \'  echo "[properties]" >> $cross\'',
-              'qemu_replacement = qemu_needle + \'\n  echo "skip_sanity_check = true" >> $cross\'',
+              'qemu_replacement = qemu_needle + chr(10) + "  echo " + chr(34) + "skip_sanity_check = true" + chr(34) + " >> $cross"',
               '',
               'if qemu_source.count(qemu_needle) != 1:',
               '    raise SystemExit("Could not find QEMU\'s Meson cross-file properties; stopping safely.")',
