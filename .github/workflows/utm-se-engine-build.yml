@@ -73,7 +73,7 @@ jobs:
           build_path = Path("scripts/build_dependencies.sh")
           build_source = build_path.read_text()
           build_needle = '        ./configure --prefix="$PREFIX" --host="$CHOST" $@'
-          build_replacement = "\\n".join([
+          build_replacement = "\n".join([
               '        if [[ "$NAME" == qemu-* ]]; then',
               '            python3 - "$DIR/configure" <<\'QEMU_PATCH\'',
               'from pathlib import Path',
@@ -82,7 +82,7 @@ jobs:
               'qemu_configure = Path(sys.argv[1])',
               'qemu_source = qemu_configure.read_text()',
               'qemu_needle = \'  echo "[properties]" >> $cross\'',
-              'qemu_replacement = qemu_needle + \'\\n  echo "skip_sanity_check = true" >> $cross\'',
+              'qemu_replacement = qemu_needle + '\n  echo "skip_sanity_check = true" >> $cross\'',
               '',
               'if qemu_source.count(qemu_needle) != 1:',
               '    raise SystemExit("Could not find QEMU\'s Meson cross-file properties; stopping safely.")',
