@@ -51,14 +51,14 @@ jobs:
       - name: Build iOS no-JIT dependencies
         working-directory: external/UTM
         env:
-          NCPU: 3
+          NCPU: 1
         run: |
           ./scripts/build_dependencies.sh -p ios-tci -a arm64
 
       - name: Build UTM SE for iPhone
         working-directory: external/UTM
         run: |
-          ./scripts/build_utm.sh -k iphoneos -s iOS-TCI -a arm64 \
+          ./scripts/build_utm.sh -k iphoneos -s iOS-SE -a arm64 \
             -o "$RUNNER_TEMP/UTM-SE"
 
       - name: Upload unsigned UTM SE archive
