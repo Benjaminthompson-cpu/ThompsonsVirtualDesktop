@@ -2,6 +2,7 @@ import SwiftUI
 
 struct DashboardView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @AppStorage("emulationJITEnabled") private var jitEnabled = false
 
     private let machines: [Machine] = [
         Machine(name: "Windows 11", detail: "Windows ARM / x64 emulation", icon: "pc", tint: .blue),
@@ -47,13 +48,15 @@ struct DashboardView: View {
                         }
                     }
 
+                    jitSettingsCard
+
                     VStack(alignment: .leading, spacing: 8) {
                         Label("Development status", systemImage: "info.circle")
                             .font(.headline)
                         Text("These are planned virtual machines. The emulation engine is not connected yet, so none of these cards can boot an operating system at this stage.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Text("The layout uses the available screen width, so it can adapt between compact and expanded displays.")
+                        Text("The JIT choice is saved on this device, but will not affect emulation until a compatible engine is integrated.")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -68,6 +71,33 @@ struct DashboardView: View {
             .background(Color(uiColor: .systemGroupedBackground))
             .toolbar(.hidden, for: .navigationBar)
         }
+    }
+
+    private var jitSettingsCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label("Emulation performance", systemImage: "speedometer")
+                .font(.headline)
+
+            Picker("JIT mode", selection: $jitEnabled) {
+                Text("Without JIT").tag(false)
+                Text("With JIT").tag(true)
+            }
+            .pickerStyle(.segmented)
+
+            Label(
+                jitEnabled ? "JIT requested — faster when permitted" : "JIT off — compatible slow mode",
+                systemImage: jitEnabled ? "bolt.fill" : "tortoise"
+            )
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(jitEnabled ? .orange : .secondary)
+
+            Text("With JIT may require a separate, supported JIT-enabling method. Selecting it here does not grant iOS permission or activate JIT by itself.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 18))
     }
 
     private func machineCard(_ machine: Machine) -> some View {
