@@ -16,15 +16,17 @@ concurrency:
 jobs:
   build-utm-se:
     # Apple Silicon is required for UTM's iOS TCI sysroot.
-    runs-on: macos-26
+    # UTM main now uses iOS 27 SwiftUI APIs; use the Apple Silicon Xcode 27 image.
+    runs-on: xcode-27
     timeout-minutes: 180
     steps:
       - name: Check out this project
         uses: actions/checkout@v4
 
-      - name: Check runner architecture
+      - name: Select Xcode 27.3 and check runner architecture
         run: |
           test "$(uname -m)" = "arm64"
+          sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
