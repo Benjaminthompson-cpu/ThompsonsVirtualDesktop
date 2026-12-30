@@ -1,0 +1,91 @@
+name: Package UTM SE IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/package-utm-se.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download verified UTM SE build 16 archive
+        uses: actions/download-artifact@v4
+        with:
+          name: UTM-SE-iOS-arm64-unsigned-xcarchive
+          run-id: 52769210120
+          github-token: ${{ github.token }}
+          path: archive
+
+      - name: Verify app and create unsigned IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, plistlib, shutil, zipfile
+
+          root = pathlib.Path("archive")
+          apps = list(root.rglob("UTM SE.app"))
+          if len(apps) != 1 or not apps[0].is_dir():
+              raise SystemExit(f"Expected exactly one UTM SE.app; found {apps}")
+          app = apps[0]
+          with (app / "Info.plist").open("rb") as f:
+              info = plistlib.load(f)
+          executable = app / info["CFBundleExecutable"]
+          if not executable.is_file():
+              raise SystemExit("App executable missing")
+          if info.get("CFBundleIdentifier") != "com.utmapp.UTM-SE":
+              raise SystemExit("Unexpected app bundle identifier")
+          print("Bundle ID:", info["CFBundleIdentifier"])
+          print("Version:", info.get("CFBundleShortVersionString"))
+          print("Minimum iOS:", info.get("MinimumOSVersion"))
+          payload = pathlib.Path("ipa/Payload")
+          payload.mkdir(parents=True)
+          target = payload / app.name
+          shutil.copytree(app, target, symlinks=True)
+          # Artifact extraction strips Unix executable bits. Restore them on
+          # Mach-O files, including embedded frameworks and dylibs.
+          macho = {bytes.fromhex(x) for x in (
+              "feedface", "cefaedfe", "feedfacf", "cffaedfe",
+              "cafebabe", "bebafeca", "cafebabf", "bfbafeca"
+          )}
+          count = 0
+          for p in target.rglob("*"):
+              if p.is_symlink() or not p.is_file():
+                  continue
+              with p.open("rb") as f:
+                  if f.read(4) in macho:
+                      p.chmod(0o755)
+                      count += 1
+          binary = target / info["CFBundleExecutable"]
+          with binary.open("rb") as f:
+              if f.read(4) not in macho:
+                  raise SystemExit("Main executable is not Mach-O")
+          print("Restored Mach-O executable permissions:", count)
+          PY
+          (cd ipa && zip -qry -1 ../UTM-SE-unsigned.ipa Payload)
+          unzip -tq UTM-SE-unsigned.ipa
+          python3 - <<'PY'
+          import zipfile, plistlib
+          with zipfile.ZipFile("UTM-SE-unsigned.ipa") as z:
+              prefix = "Payload/UTM SE.app/"
+              info = plistlib.loads(z.read(prefix + "Info.plist"))
+              exe = z.getinfo(prefix + info["CFBundleExecutable"])
+              if not ((exe.external_attr >> 16) & 0o111):
+                  raise SystemExit("Packed executable permission missing")
+              print("Verified IPA bundle and executable.")
+          PY
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: UTM-SE-unsigned-IPA
+          path: UTM-SE-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14
