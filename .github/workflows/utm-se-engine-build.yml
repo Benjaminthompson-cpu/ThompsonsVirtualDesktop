@@ -30,6 +30,9 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Install Metal Toolchain
+        run: xcodebuild -downloadComponent metalToolchain
+
       - name: Check out UTM and its submodules
         uses: actions/checkout@v4
         with:
